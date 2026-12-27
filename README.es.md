@@ -12,6 +12,7 @@ Una tarjeta con tu casa en 3D. Gírala, acércala y toca tus luces: cada una ilu
 - **Toca una luz** para encenderla o apagarla. **Mantenla presionada** para abrir su brillo y color.
 - **Toca lo demás** para abrir su ventana: aire, lavadora, sensores, cámaras. Las cerraduras, los portones y las alarmas **nunca** cambian con un toque.
 - **Ver qué pasa.** Los aparatos brillan mientras funcionan, las puertas y ventanas abiertas se iluminan, y aparece una figura donde hay alguien.
+- **Clara en el teléfono.** Si los íconos no caben, van primero las luces y lo que está funcionando. Acércate para ver los demás.
 - **El día y la noche** siguen al sol, o a tu sensor de luz exterior.
 - **Privada.** Tu casa queda en tu Home Assistant y solo la ve quien inició sesión. No se descarga nada de otros servidores.
 

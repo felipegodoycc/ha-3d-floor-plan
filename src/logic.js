@@ -32,7 +32,7 @@ const SWITCHES = new Set(['light', 'switch', 'input_boolean']);
 export const domain = entity => String(entity ?? '').split('.')[0];
 export const tapAction = (isLight, entity) => (isLight && SWITCHES.has(domain(entity)) ? 'toggle' : 'more-info');
 
-const OFF = new Set(['unavailable', 'unknown', 'off', 'idle', 'standby', 'closed', 'locked', 'docked', 'paused', 'disarmed', 'not_home', 'none', '']);
+const OFF = new Set(['unavailable', 'unknown', 'off', 'power_off', 'normal', 'ok', 'idle', 'standby', 'closed', 'locked', 'docked', 'paused', 'disarmed', 'not_home', 'none', '']);
 export function isActive(state) {
   if (!state || OFF.has(state.state)) return false;
   if (domain(state.entity_id) === 'climate') return !['idle', 'off'].includes(state.attributes.hvac_action);
@@ -42,6 +42,19 @@ export function isActive(state) {
     return Number.isFinite(watts) ? watts > 5 : Number.isNaN(Number(state.state));
   }
   return true;
+}
+
+// Which points are drawn when they do not all fit, like the names on a map: the lowest rank first.
+// A quiet one (a closed door, nobody in a room) needs free space around it.
+export const RANK = { on: 0, light: 1, value: 2, quiet: 3 };
+export function fitting(points) {
+  const shown = [], fits = points.map(() => false);
+  for (const i of points.map((_, i) => i).sort((a, b) => points[a].rank - points[b].rank)) {
+    const p = points[i], gap = p.rank === RANK.quiet ? 16 : 10; // 10: the 44 px touch area of one never covers the icon of another
+    fits[i] = shown.every(q => Math.abs(p.x - q.x) >= (p.width + q.width) / 2 + gap || Math.abs(p.y - q.y) >= (p.height + q.height) / 2 + gap);
+    if (fits[i]) shown.push(p);
+  }
+  return fits;
 }
 
 // Color and strength of a light that is on, or null.

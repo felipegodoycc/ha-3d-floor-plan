@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { daylight, isActive, isInFront, lightOn, readHome, schema, tapAction } from '../src/logic.js';
+import { RANK, daylight, fitting, isActive, isInFront, lightOn, readHome, schema, tapAction } from '../src/logic.js';
 
 const example = JSON.parse(readFileSync(new URL('../custom_components/floor_plan_3d/www/example-home.json', import.meta.url)));
 const s = (entity_id, state, attributes = {}) => ({ entity_id, state, attributes });
@@ -32,7 +32,16 @@ test('a tap only changes lights', () => {
 
 test('which devices are working', () => {
   for (const x of [s('climate.a', 'cool', { hvac_action: 'cooling' }), s('climate.a', 'cool'), s('lock.a', 'unlocked'), s('cover.a', 'open'), s('binary_sensor.a', 'on'), s('vacuum.a', 'cleaning'), s('sensor.a', '6', { unit_of_measurement: 'W' }), s('sensor.a', '0.2', { unit_of_measurement: 'kW' }), s('sensor.a', 'running')]) assert.equal(isActive(x), true, JSON.stringify(x));
-  for (const x of [undefined, s('climate.a', 'cool', { hvac_action: 'idle' }), s('climate.a', 'off'), s('lock.a', 'locked'), s('binary_sensor.a', 'unavailable'), s('vacuum.a', 'docked'), s('sensor.a', '3', { unit_of_measurement: 'W' }), s('sensor.a', '22.5', { unit_of_measurement: '°C' }), s('sensor.a', 'unknown', { unit_of_measurement: 'W' })]) assert.equal(isActive(x), false, JSON.stringify(x));
+  for (const x of [undefined, s('climate.a', 'cool', { hvac_action: 'idle' }), s('climate.a', 'off'), s('sensor.a', 'power_off'), s('sensor.a', 'normal'), s('lock.a', 'locked'), s('binary_sensor.a', 'unavailable'), s('vacuum.a', 'docked'), s('sensor.a', '3', { unit_of_measurement: 'W' }), s('sensor.a', '22.5', { unit_of_measurement: '°C' }), s('sensor.a', 'unknown', { unit_of_measurement: 'W' })]) assert.equal(isActive(x), false, JSON.stringify(x));
+});
+
+test('points that do not fit are hidden, the least important first', () => {
+  const p = (x, rank) => ({ x, y: 0, rank, width: 28, height: 28 });
+  assert.deepEqual(fitting([p(0, RANK.quiet), p(10, RANK.light), p(20, RANK.on)]), [false, false, true]);
+  assert.deepEqual(fitting([p(0, RANK.light), p(38, RANK.value), p(80, RANK.quiet)]), [true, true, false]);
+  assert.deepEqual(fitting([p(0, RANK.quiet), p(44, RANK.quiet)]), [true, true]);
+  assert.deepEqual(fitting([p(0, RANK.light), p(35, RANK.light)]), [true, false]);
+  assert.deepEqual(fitting([]), []);
 });
 
 test('color and strength of a light', () => {
