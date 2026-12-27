@@ -1,6 +1,6 @@
 // The dashboard card: loads the home, follows the entities and answers the touches.
 import { Scene } from './scene.js';
-import { daylight, isActive, lightOn, readHome, schema, tapAction } from './logic.js';
+import { RANK, daylight, fitting, isActive, lightOn, readHome, schema, tapAction } from './logic.js';
 
 const API = '/api/floor_plan_3d/';
 const HOLD = 500, MOVE = 8; // milliseconds and pixels
@@ -19,6 +19,8 @@ canvas:active{cursor:grabbing}
 .point i{font-style:normal}
 .point.on>span{color:var(--state-active-color,#c77800)}
 .point.off>span{opacity:.6}
+.point.hidden:not(:focus-visible){opacity:0;pointer-events:none}
+.point:focus-visible{z-index:1}
 .point:focus-visible>span{outline:2px solid var(--primary-color);outline-offset:2px}
 .point ha-state-icon{--mdc-icon-size:18px;display:flex}
 .reset{position:absolute;right:8px;top:8px;min-width:44px;min-height:44px;border:0;border-radius:22px;background:color-mix(in srgb,var(--card-background-color,#fff) 82%,transparent);color:var(--primary-text-color);cursor:pointer}
@@ -179,6 +181,7 @@ class FloorPlan3dCard extends HTMLElement {
       p.icon.hass = this._hass;
       p.icon.stateObj = state;
       p.button.className = `point${works ? ' on' : ''}${missing ? ' off' : ''}`;
+      p.rank = missing ? RANK.quiet : works ? RANK.on : p.isLight ? RANK.light : p.entity.startsWith('sensor.') ? RANK.value : RANK.quiet;
       p.button.title = `${p.point.name}: ${value}`;
       p.button.setAttribute('aria-label', p.button.title);
       if (p.isLight) p.button.setAttribute('aria-pressed', String(works));
@@ -191,12 +194,17 @@ class FloorPlan3dCard extends HTMLElement {
   }
 
   place() {
-    for (const { point, button } of this.points ?? []) {
+    const spots = (this.points ?? []).map(({ point, rank, chip }) => {
       const end = point.end ?? point.at, at = point.at.map((v, i) => (v + end[i]) / 2);
       if (point.figure) at[2] += 1.5;
       const [x, y] = this.scene.project(at);
+      return { x, y, rank, width: chip.offsetWidth, height: chip.offsetHeight };
+    });
+    fitting(spots).forEach((fits, i) => {
+      const { button } = this.points[i], { x, y } = spots[i];
       button.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`;
-    }
+      button.classList.toggle('hidden', !fits);
+    });
   }
 
   // The device or lamp drawn under the finger.

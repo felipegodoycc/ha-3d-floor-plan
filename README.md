@@ -12,6 +12,7 @@ A dashboard card with your home in 3D. Turn it, zoom in and touch your lights: e
 - **Tap a light** to turn it on or off. **Hold it** to open its brightness and color.
 - **Tap anything else** to open its window: climate, washer, sensors, cameras. Locks, garage doors and alarms **never** change with a tap.
 - **See what is happening.** Appliances glow while they work, open doors and windows light up, and a figure appears where there is someone.
+- **Clear on a phone.** When the icons do not fit, the lights and what is working go first. Zoom in to see the rest.
 - **Day and night** follow the sun, or your outdoor light sensor.
 - **Private.** Your home is kept in your Home Assistant and only people signed in can see it. Nothing is downloaded from other servers.
 
