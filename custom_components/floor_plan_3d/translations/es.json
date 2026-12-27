@@ -1,0 +1,34 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Plano 3D",
+        "description": "Agrega una tarjeta con tu casa en 3D. Parte con una casa de ejemplo; después sube la tuya con **Configurar**."
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Tu casa",
+        "description": "Sube la descripción de tu casa y, si lo usa, su modelo 3D. Quedan en este Home Assistant y solo los ve quien inició sesión. Reemplazan los que subiste antes.",
+        "data": {
+          "home": "Descripción (home.json)",
+          "model": "Modelo 3D (.glb), solo si la descripción tiene \"clean\": true",
+          "example": "Borrar mi casa y volver al ejemplo"
+        }
+      }
+    },
+    "error": {
+      "home_too_large": "La descripción pesa más de 1 MB.",
+      "home_not_json": "La descripción no es un archivo JSON válido.",
+      "home_no_rooms": "La descripción no tiene piezas.",
+      "home_needs_model": "Esta descripción usa un modelo 3D. Sube los dos archivos juntos.",
+      "model_too_large": "El modelo pesa más de 64 MB.",
+      "model_not_glb": "El modelo no es un archivo GLB (glTF 2 binario).",
+      "model_not_clean": "Para usar un modelo, el \"scan\" de la descripción debe tener \"clean\": true. Los escaneos sin limpiar no funcionan en la tarjeta.",
+      "model_without_home": "Sube la descripción junto con el modelo.",
+      "cannot_save": "No se pudieron guardar los archivos. Súbelos de nuevo y revisa el espacio libre."
+    }
+  }
+}

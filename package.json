@@ -1,0 +1,13 @@
+{
+  "name": "ha-3d-floor-plan",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/card.js --bundle --minify --format=esm --target=es2022 --legal-comments=eof --outfile=custom_components/floor_plan_3d/www/card.js",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "three": "0.180.0"
+  }
+}

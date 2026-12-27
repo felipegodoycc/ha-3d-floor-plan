@@ -1,0 +1,14 @@
+{
+  "domain": "floor_plan_3d",
+  "name": "3D Floor Plan",
+  "after_dependencies": ["lovelace"],
+  "codeowners": ["@felipegodoycc"],
+  "config_flow": true,
+  "dependencies": ["file_upload", "frontend", "http"],
+  "documentation": "https://github.com/felipegodoycc/ha-3d-floor-plan",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/felipegodoycc/ha-3d-floor-plan/issues",
+  "single_config_entry": true,
+  "version": "0.1.0"
+}

@@ -1,0 +1,34 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "3D Floor Plan",
+        "description": "Adds a card with your home in 3D. It starts with an example home; upload yours later with **Configure**."
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Your home",
+        "description": "Upload the description of your home and, if it uses one, its 3D model. They are kept in this Home Assistant and only people signed in can see them. They replace the ones you uploaded before.",
+        "data": {
+          "home": "Description (home.json)",
+          "model": "3D model (.glb), only if the description has \"clean\": true",
+          "example": "Delete my home and go back to the example"
+        }
+      }
+    },
+    "error": {
+      "home_too_large": "The description is over 1 MB.",
+      "home_not_json": "The description is not a valid JSON file.",
+      "home_no_rooms": "The description has no rooms.",
+      "home_needs_model": "This description uses a 3D model. Upload both files together.",
+      "model_too_large": "The model is over 64 MB.",
+      "model_not_glb": "The model is not a GLB file (binary glTF 2).",
+      "model_not_clean": "To use a model, the \"scan\" of the description must have \"clean\": true. Raw scans do not work in the card.",
+      "model_without_home": "Upload the description together with the model.",
+      "cannot_save": "The files could not be saved. Upload them again and check the free space."
+    }
+  }
+}
