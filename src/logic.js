@@ -23,7 +23,7 @@ export function readHome(raw) {
     walls: list(raw.walls).filter(w => nums(w.from, 2) && nums(w.to, 2)).map(w => ({ ...w, color: color(w.color, '#c9c5bd') })),
     furniture: list(raw.furniture).filter(f => nums(f.area, 4) && f.area[2] > 0 && f.area[3] > 0 && f.height > 0).map(f => ({ ...f, color: color(f.color, '#b9a78e') })),
     lights,
-    devices: list(raw.devices).filter(point).map(q => ({ ...q, name: String(q.name ?? q.id), rooms: open(q.room), glow: color(q.glow, q.figure ? '#73d9ff' : null) })),
+    devices: list(raw.devices).filter(point).map(q => ({ ...q, name: String(q.name ?? q.id), rooms: open(q.room), end: nums(q.end, 3) ? q.end : q.at, strength: q.strength ?? 0.35, glow: color(q.glow, q.figure ? '#73d9ff' : null) })),
   };
 }
 

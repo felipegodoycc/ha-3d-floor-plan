@@ -43,6 +43,8 @@ Your home is a text file in meters, `home.json`: rooms, walls, furniture, lights
 3. In Home Assistant, go to **Settings → Devices & services → 3D Floor Plan → Configure** and upload it.
 4. Reload the page and choose the entities in the card.
 
+A device with `glow` can also light its room while it works, like a TV: give it `strength` (0.35 if you do not say, 1 is like a lamp), `reach` in meters and, for a wide one, `end`, as in the lights.
+
 ### With your own 3D model
 
 If you have a clean model of your home, for example made in Blender, you can use it instead of the simple furniture. Export it as **GLB**, in meters, with the floor at height 0 and its corner at 0, 0. Write `"scan": { "clean": true }` in the description and upload both files together.

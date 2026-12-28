@@ -22,6 +22,7 @@ test('what cannot be drawn is left out', () => {
 test('rooms with a common light are open to each other', () => {
   const home = readHome({ rooms: ['a', 'b', 'c'].map((id, i) => ({ id, area: [i, 0, 1, 1] })), lights: [{ id: 'l', room: ['a', 'b'], at: [0, 0, 0] }], devices: [{ id: 'd', room: 'a', at: [0, 0, 0] }, { id: 'e', room: 'c', at: [0, 0, 0] }] });
   assert.deepEqual(home.devices.map(d => d.rooms), [['a', 'b'], ['c']]);
+  assert.deepEqual([home.devices[0].end, home.devices[0].strength], [[0, 0, 0], 0.35]);
 });
 
 test('a tap only changes lights', () => {
