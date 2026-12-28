@@ -43,6 +43,8 @@ Tu casa es un archivo de texto en metros, `home.json`: piezas, muros, muebles, l
 3. En Home Assistant, ve a **Configuración → Dispositivos y servicios → 3D Floor Plan → Configurar** y súbelo.
 4. Recarga la página y elige las entidades en la tarjeta.
 
+Un equipo con `glow` también puede alumbrar su pieza mientras funciona, como una tele: ponle `strength` (0.35 si no dices nada; 1 es como una lámpara), `reach` en metros y, si es ancho, `end`, igual que en las luces.
+
 ### Con tu propio modelo 3D
 
 Si tienes un modelo limpio de tu casa, por ejemplo hecho en Blender, puedes usarlo en vez de los muebles simples. Expórtalo como **GLB**, en metros, con el piso a altura 0 y su esquina en 0, 0. Escribe `"scan": { "clean": true }` en la descripción y sube los dos archivos juntos.

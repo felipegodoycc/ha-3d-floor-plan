@@ -173,7 +173,7 @@ export class Scene {
     s.base.value.set(...noon.map((v, i) => night[i] + (v - night[i]) * day));
     const all = [
       ...lights.map(({ point, color, strength }) => ({ a: point.at, b: point.end, color: new T.Color().setRGB(...color, T.SRGBColorSpace), strength, reach: point.reach ?? this.reach(point.rooms), rooms: point.rooms })),
-      ...glow.map(q => ({ a: q.at, b: q.at, lift: q.figure ? 0.7 : 0, color: new T.Color(q.glow), strength: 0.35, reach: 0.8, rooms: q.rooms })),
+      ...glow.map(q => ({ a: q.at, b: q.end, lift: q.figure ? 0.7 : 0, color: new T.Color(q.glow), strength: q.strength, reach: q.reach ?? 0.8, rooms: q.rooms })),
     ].slice(0, MAX_LIGHTS);
     s.nLight.value = all.length;
     all.forEach((l, i) => {
@@ -183,7 +183,7 @@ export class Scene {
     });
     for (const [part, meshes] of this.parts) {
       const q = glow.find(d => d.item === part);
-      for (const m of meshes) for (const x of [m.material].flat()) x.uniforms.own.value.set(q ? q.glow : 0).multiplyScalar(0.6);
+      for (const m of meshes) for (const x of [m.material].flat()) x.uniforms.own.value.set(q ? q.glow : 0).multiplyScalar(q ? 1.7 * q.strength : 0);
     }
     for (const [id, group] of this.figures) group.visible = active.has(id);
     this.draw();

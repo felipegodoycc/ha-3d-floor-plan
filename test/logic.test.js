@@ -22,6 +22,7 @@ test('what cannot be drawn is left out', () => {
 test('rooms with a common light are open to each other', () => {
   const home = readHome({ rooms: ['a', 'b', 'c'].map((id, i) => ({ id, area: [i, 0, 1, 1] })), lights: [{ id: 'l', room: ['a', 'b'], at: [0, 0, 0] }], devices: [{ id: 'd', room: 'a', at: [0, 0, 0] }, { id: 'e', room: 'c', at: [0, 0, 0] }] });
   assert.deepEqual(home.devices.map(d => d.rooms), [['a', 'b'], ['c']]);
+  assert.deepEqual([home.devices[0].end, home.devices[0].strength], [[0, 0, 0], 0.35]);
 });
 
 test('a tap only changes lights', () => {
@@ -32,7 +33,7 @@ test('a tap only changes lights', () => {
 
 test('which devices are working', () => {
   for (const x of [s('climate.a', 'cool', { hvac_action: 'cooling' }), s('climate.a', 'cool'), s('lock.a', 'unlocked'), s('cover.a', 'open'), s('binary_sensor.a', 'on'), s('vacuum.a', 'cleaning'), s('sensor.a', '6', { unit_of_measurement: 'W' }), s('sensor.a', '0.2', { unit_of_measurement: 'kW' }), s('sensor.a', 'running')]) assert.equal(isActive(x), true, JSON.stringify(x));
-  for (const x of [undefined, s('climate.a', 'cool', { hvac_action: 'idle' }), s('climate.a', 'off'), s('sensor.a', 'power_off'), s('sensor.a', 'normal'), s('lock.a', 'locked'), s('binary_sensor.a', 'unavailable'), s('vacuum.a', 'docked'), s('sensor.a', '3', { unit_of_measurement: 'W' }), s('sensor.a', '22.5', { unit_of_measurement: '°C' }), s('sensor.a', 'unknown', { unit_of_measurement: 'W' })]) assert.equal(isActive(x), false, JSON.stringify(x));
+  for (const x of [undefined, s('climate.a', 'cool', { hvac_action: 'idle' }), s('climate.a', 'off'), s('sensor.a', 'power_off'), s('sensor.a', 'Normal'), s('lock.a', 'locked'), s('binary_sensor.a', 'unavailable'), s('vacuum.a', 'docked'), s('sensor.a', '3', { unit_of_measurement: 'W' }), s('sensor.a', '22.5', { unit_of_measurement: '°C' }), s('sensor.a', 'unknown', { unit_of_measurement: 'W' })]) assert.equal(isActive(x), false, JSON.stringify(x));
 });
 
 test('points that do not fit are hidden, the least important first', () => {
