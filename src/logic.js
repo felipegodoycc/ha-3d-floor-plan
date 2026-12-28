@@ -34,7 +34,7 @@ export const tapAction = (isLight, entity) => (isLight && SWITCHES.has(domain(en
 
 const OFF = new Set(['unavailable', 'unknown', 'off', 'power_off', 'normal', 'ok', 'idle', 'standby', 'closed', 'locked', 'docked', 'paused', 'disarmed', 'not_home', 'none', '']);
 export function isActive(state) {
-  if (!state || OFF.has(state.state)) return false;
+  if (!state || OFF.has(state.state.toLowerCase())) return false;
   if (domain(state.entity_id) === 'climate') return !['idle', 'off'].includes(state.attributes.hvac_action);
   if (domain(state.entity_id) === 'sensor') {
     // Power says that an appliance is working; the other numbers do not.
