@@ -1,8 +1,8 @@
 // The dashboard card: loads the home, follows the entities and answers the touches.
 import { Scene } from './scene.js';
-import { RANK, daylight, fitting, isActive, lightOn, readHome, schema, tapAction } from './logic.js';
+import { API, checkConfig, loadHome, spanish } from './api.js';
+import { RANK, daylight, fitting, isActive, lightOn, tapAction } from './logic.js';
 
-const API = '/api/floor_plan_3d/';
 const HOLD = 500, MOVE = 8; // milliseconds and pixels
 const STYLE = `
 :host{display:block;height:100%}
@@ -28,23 +28,10 @@ canvas:active{cursor:grabbing}
 .message{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--secondary-text-color);pointer-events:none}
 .message:empty{display:none}`;
 
-const spanish = hass => (hass?.locale?.language ?? hass?.language ?? navigator.language).startsWith('es');
-const loadHome = async hass => {
-  const r = await hass.fetchWithAuth(API + 'home.json');
-  if (!r.ok) throw new Error(`home.json: ${r.status}`);
-  return readHome(await r.json());
-};
+const WAIT = 3000, MAX_WAIT = 60000; // milliseconds between attempts to load the home, doubling
 
-class FloorPlan3dCard extends HTMLElement {
-  static async getConfigForm() {
-    const { hass } = document.querySelector('home-assistant');
-    return schema(await loadHome(hass), spanish(hass));
-  }
-
-  static getStubConfig() {
-    return { entities: {} };
-  }
-
+// The card itself. loader.js is the card Home Assistant knows; it brings this one in when one is shown.
+class FloorPlan3dView extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({ mode: 'open' }).innerHTML = `<style>${STYLE}</style><ha-card><h2 hidden></h2><div class="view"><canvas tabindex="0" role="img"></canvas><div class="points"></div><button class="reset" hidden></button><div class="message" role="status"></div></div></ha-card>`;
@@ -56,7 +43,7 @@ class FloorPlan3dCard extends HTMLElement {
   }
 
   setConfig(config) {
-    if (config.entities !== undefined && (typeof config.entities !== 'object' || Array.isArray(config.entities) || !config.entities)) throw new Error('"entities" must be a map of points and entities');
+    checkConfig(config);
     this.config = config;
     this.$.title.textContent = config.title ?? '';
     this.$.title.hidden = !config.title;
@@ -72,14 +59,6 @@ class FloorPlan3dCard extends HTMLElement {
     else if (this.scene && this.watched?.some(id => old.states[id] !== hass.states[id])) this.update();
   }
 
-  getCardSize() {
-    return Math.ceil(((Number(this.config?.height) || 420) + (this.config?.title ? 48 : 0)) / 50);
-  }
-
-  getGridOptions() {
-    return { columns: 12, rows: 8, min_columns: 6, min_rows: 4 };
-  }
-
   connectedCallback() {
     this.sizes.observe(this.$.view);
     this.start();
@@ -87,9 +66,14 @@ class FloorPlan3dCard extends HTMLElement {
 
   disconnectedCallback() {
     this.sizes.disconnect();
+    clearTimeout(this.retry);
+    this.turn = null; // a load in progress is no longer wanted
+    this.release();
+  }
+
+  release() {
     this.scene?.dispose();
     this.scene = null;
-    this.turn = null; // a load in progress is no longer wanted
     this.home = this.points = this.watched = null;
     this.$.points.replaceChildren();
   }
@@ -137,10 +121,17 @@ class FloorPlan3dCard extends HTMLElement {
         this.update();
       }
       this.$.message.textContent = '';
+      this.wait = WAIT;
     } catch (e) {
       if (this.turn !== turn) return;
       console.error('floor-plan-3d-card', e);
-      this.say(`The home could not be loaded (${e.message}).`, `No se pudo cargar la casa (${e.message}).`);
+      this.say(`The home could not be loaded (${e.message}). Trying again…`, `No se pudo cargar la casa (${e.message}). Reintentando…`);
+      // Home Assistant restarting or a phone just awake: try again, never with two scenes alive.
+      this.release();
+      this.turn = null;
+      this.wait ??= WAIT;
+      this.retry = setTimeout(() => this.start(), this.wait);
+      this.wait = Math.min(this.wait * 2, MAX_WAIT);
     }
   }
 
@@ -249,7 +240,4 @@ class FloorPlan3dCard extends HTMLElement {
   }
 }
 
-if (!customElements.get('floor-plan-3d-card')) {
-  customElements.define('floor-plan-3d-card', FloorPlan3dCard);
-  (window.customCards ??= []).push({ type: 'floor-plan-3d-card', name: '3D Floor Plan', description: spanish() ? 'Tu casa en 3D, con sus luces y equipos' : 'Your home in 3D, with its lights and devices', preview: false, documentationURL: 'https://github.com/felipegodoycc/ha-3d-floor-plan' });
-}
+if (!customElements.get('floor-plan-3d-view')) customElements.define('floor-plan-3d-view', FloorPlan3dView);

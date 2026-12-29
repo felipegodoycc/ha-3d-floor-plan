@@ -88,7 +88,8 @@ Quita la tarjeta de tus paneles, elimina la integración en **Configuración →
 ```sh
 npm ci
 npm test
-npm run build   # escribe custom_components/floor_plan_3d/www/card.js, que va en el repositorio
+npm run build   # escribe card.js y sus partes en custom_components/floor_plan_3d/www; van en el repositorio
+pip install -r requirements-test.txt && pytest   # los archivos de la casa
 ```
 
 La tarjeta usa [three.js](https://threejs.org) (MIT), incluido en el archivo final.
