@@ -88,7 +88,8 @@ Remove the card from your dashboards, delete the integration in **Settings → D
 ```sh
 npm ci
 npm test
-npm run build   # writes custom_components/floor_plan_3d/www/card.js, which is committed
+npm run build   # writes card.js and its chunks in custom_components/floor_plan_3d/www; they are committed
+pip install -r requirements-test.txt && pytest   # the files of the home
 ```
 
 The card uses [three.js](https://threejs.org) (MIT), included in the bundle.

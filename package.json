@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "esbuild src/card.js --bundle --minify --format=esm --target=es2022 --legal-comments=eof --outfile=custom_components/floor_plan_3d/www/card.js",
+    "build": "node build.mjs",
     "test": "node --test"
   },
   "devDependencies": {
